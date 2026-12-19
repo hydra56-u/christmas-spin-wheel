@@ -2,8 +2,8 @@
   "::1": {
     "ip": "::1",
     "spinsRemaining": 0,
-    "spinsUsed": 7,
-    "whatsappShared": false,
+    "spinsUsed": 10,
+    "whatsappShared": true,
     "hasClaimed": true,
     "pendingOffer": null,
     "gender": "male",
@@ -42,16 +42,32 @@
         "timestamp": "2026-12-19T02:39:26.780Z",
         "result": "25% OFF Voucher",
         "type": "discount"
+      },
+      {
+        "timestamp": "2026-12-19T14:07:19.632Z",
+        "result": "1 More Spin",
+        "type": "extra_spin"
+      },
+      {
+        "timestamp": "2026-12-19T14:07:29.553Z",
+        "result": "Try Again",
+        "type": "empty"
+      },
+      {
+        "timestamp": "2026-12-19T14:07:45.251Z",
+        "result": "80% OFF Offer",
+        "type": "discount"
       }
     ],
-    "claimCount": 1,
+    "claimCount": 2,
     "lastClaimedOffer": {
-      "id": "m14",
-      "label": "25% OFF Voucher",
-      "shortLabel": "25% OFF",
+      "id": "m7",
+      "label": "80% OFF Offer",
+      "shortLabel": "80% OFF",
       "type": "discount",
       "iconKey": "discountTag",
       "image": ""
-    }
+    },
+    "shareCount": 2
   }
 }
