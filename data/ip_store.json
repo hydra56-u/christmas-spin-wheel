@@ -5,14 +5,7 @@
     "spinsUsed": 7,
     "whatsappShared": false,
     "hasClaimed": true,
-    "pendingOffer": {
-      "id": "m14",
-      "label": "25% OFF Voucher",
-      "shortLabel": "25% OFF",
-      "type": "discount",
-      "iconKey": "discountTag",
-      "image": ""
-    },
+    "pendingOffer": null,
     "gender": "male",
     "history": [
       {
@@ -50,6 +43,15 @@
         "result": "25% OFF Voucher",
         "type": "discount"
       }
-    ]
+    ],
+    "claimCount": 1,
+    "lastClaimedOffer": {
+      "id": "m14",
+      "label": "25% OFF Voucher",
+      "shortLabel": "25% OFF",
+      "type": "discount",
+      "iconKey": "discountTag",
+      "image": ""
+    }
   }
 }

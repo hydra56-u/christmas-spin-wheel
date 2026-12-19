@@ -6,9 +6,9 @@ let segments = [];
 let flashDeals = [];
 let currentRotation = 0;
 let isSpinning = false;
+let isSharing = false;
 let spinsRemaining = 0;
 let unlimitedSpins = false;
-let whatsappShared = false;
 let shareMessageText = "";
 
 // Ad Carousel State
@@ -282,7 +282,6 @@ async function enterWheel(gender) {
     flashDeals = data.flashDeals || [];
     spinsRemaining = data.spinsRemaining;
     unlimitedSpins = data.unlimitedSpins;
-    whatsappShared = data.whatsappShared;
     shareMessageText = data.shareMessage;
 
     activeGenderIcon.innerHTML =
@@ -301,7 +300,7 @@ async function enterWheel(gender) {
         wheelScreen.classList.remove("hidden");
         drawWheel();
         renderFlashDeals();
-        updateControlsUI(data.hasClaimed);
+        updateControlsUI();
 
         gsap.from("#wheelScreen > *:not(.hidden)", {
           y: 18,
@@ -311,7 +310,7 @@ async function enterWheel(gender) {
           ease: "power3.out"
         });
 
-        if (data.pendingOffer && !data.hasClaimed) {
+        if (data.pendingOffer) {
           openClaimModal(data.pendingOffer);
         }
       }
@@ -418,21 +417,11 @@ function renderFlashDeals() {
 // ==========================================
 // 9. UPDATE CONTROLS & SPIN COUNTER
 // ==========================================
-function updateControlsUI(hasClaimed = false) {
+function updateControlsUI() {
   spinsCountEl.textContent = unlimitedSpins ? "∞" : spinsRemaining;
 
-  if (!unlimitedSpins && hasClaimed) {
-    mainSpinBtn.disabled = true;
-    centerSpinBtn.disabled = true;
-    mainSpinBtn.classList.add("opacity-50");
-    mainSpinBtnText.textContent = "OFFER COLLECTED";
-    statusSubtitle.textContent = "You have already collected your Christmas offer.";
-    whatsappCard.classList.add("hidden");
-    return;
-  }
-
-  // Spin සියල්ලම අවසන් වූ පසු සහ තවම WhatsApp Share කර නැති විට පමණක් පෙන්වීම
-  const shouldShowWhatsapp = !unlimitedSpins && spinsRemaining <= 0 && !whatsappShared;
+  // Spin ගණන 0 වූ සෑම අවස්ථාවකදීම (Collect කළත් නැතත්) WhatsApp Share කාඩ් එක පෙන්වීම
+  const shouldShowWhatsapp = !unlimitedSpins && spinsRemaining <= 0;
 
   if (shouldShowWhatsapp) {
     const wasHidden = whatsappCard.classList.contains("hidden");
@@ -450,19 +439,16 @@ function updateControlsUI(hasClaimed = false) {
         { y: 0, opacity: 1, duration: 0.4, ease: "power3.out" }
       );
     }
-  } else {
-    whatsappCard.classList.add("hidden");
-  }
 
-  if (!unlimitedSpins && spinsRemaining <= 0) {
     mainSpinBtn.disabled = true;
     centerSpinBtn.disabled = true;
     mainSpinBtn.classList.add("opacity-50");
-    mainSpinBtnText.textContent = whatsappShared ? "NO SPINS LEFT" : "SHARE TO UNLOCK SPIN";
-    statusSubtitle.textContent = whatsappShared
-      ? "All spins used for this IP address."
-      : "Share on WhatsApp below to unlock 1 more spin.";
+    mainSpinBtnText.textContent = "SHARE TO UNLOCK SPIN";
+    statusSubtitle.textContent = "Share on WhatsApp below to unlock 1 more spin.";
   } else {
+    // Spin ඉතිරිව තිබෙන විට Share කාඩ් එක සැඟවීම
+    whatsappCard.classList.add("hidden");
+
     mainSpinBtn.disabled = false;
     centerSpinBtn.disabled = false;
     mainSpinBtn.classList.remove("opacity-50");
@@ -574,12 +560,10 @@ function handleSpinOutcome(seg) {
     confetti({ particleCount: 55, spread: 60, origin: { y: 0.6 } });
     openResultModal("respin", "1 More Spin!", "You unlocked a free bonus spin. Try your luck again!");
   } else {
-    let desc = "Better luck next time!";
-    if (unlimitedSpins || spinsRemaining > 0) {
-      desc = `Not this time! You still have ${unlimitedSpins ? "unlimited" : spinsRemaining} spin(s) left. Try again!`;
-    } else if (!whatsappShared) {
-      desc = "No spins left! Share on WhatsApp below to unlock 1 more spin.";
-    }
+    const desc =
+      unlimitedSpins || spinsRemaining > 0
+        ? `Not this time! You still have ${unlimitedSpins ? "unlimited" : spinsRemaining} spin(s) left. Try again!`
+        : "No spins left! Share on WhatsApp below to unlock 1 more spin.";
     openResultModal("snowflake", seg.label, desc);
   }
 }
@@ -615,10 +599,11 @@ document.getElementById("btnCloseResult").addEventListener("click", () => {
 });
 
 // ==========================================
-// 12. WHATSAPP SHARE BONUS
+// 12. WHATSAPP SHARE BONUS (UNLIMITED SHARES)
 // ==========================================
 btnWhatsappShare.addEventListener("click", () => {
-  if (whatsappShared) return;
+  if (isSharing) return;
+  isSharing = true;
 
   const fullText = `${shareMessageText}${window.location.href}`;
   window.open(`https://wa.me/?text=${encodeURIComponent(fullText)}`, "_blank");
@@ -632,18 +617,21 @@ btnWhatsappShare.addEventListener("click", () => {
       const data = await res.json();
 
       if (res.ok && data.success) {
-        whatsappShared = true;
         spinsRemaining = data.spinsRemaining;
         updateControlsUI();
         confetti({ particleCount: 50, spread: 60, origin: { y: 0.7 } });
         openResultModal("respin", "+1 Spin Unlocked!", "Thank you for sharing! Your extra spin is ready.");
       } else {
+        alert(data.error || data.message || "Unable to unlock extra spin.");
         btnWhatsappShare.textContent = "Share කරන්න";
         btnWhatsappShare.disabled = false;
       }
     } catch {
+      alert("Network error. Please try again.");
       btnWhatsappShare.textContent = "Share කරන්න";
       btnWhatsappShare.disabled = false;
+    } finally {
+      isSharing = false;
     }
   }, 2200);
 });

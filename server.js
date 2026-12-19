@@ -53,8 +53,11 @@ function getOrCreateUserRecord(store, ip) {
       spinsRemaining: config.INITIAL_SPINS,
       spinsUsed: 0,
       whatsappShared: false,
+      shareCount: 0,
       hasClaimed: false,
+      claimCount: 0,
       pendingOffer: null,
+      lastClaimedOffer: null,
       gender: null,
       history: []
     };
@@ -249,7 +252,9 @@ app.get("/api/status", (req, res) => {
     spinsRemaining: config.UNLIMITED_SPINS ? 999 : user.spinsRemaining,
     spinsUsed: user.spinsUsed,
     whatsappShared: user.whatsappShared,
-    hasClaimed: config.UNLIMITED_SPINS ? false : user.hasClaimed,
+    shareCount: user.shareCount || 0,
+    hasClaimed: false, // Collect කළත් නැවත Share කර Spin කිරීමට ඉඩ දීම
+    claimCount: user.claimCount || 0,
     pendingOffer: config.UNLIMITED_SPINS ? null : user.pendingOffer,
     shareMessage: config.WHATSAPP_SHARE_MESSAGE,
     segments: safeSegments,
@@ -269,15 +274,9 @@ app.post("/api/spin", async (req, res) => {
   const store = loadIpStore();
   const user = getOrCreateUserRecord(store, ip);
 
-  if (!config.UNLIMITED_SPINS && user.hasClaimed) {
-    return res.status(403).json({ error: "You have already collected an offer from this IP." });
-  }
-
   if (!config.UNLIMITED_SPINS && user.spinsRemaining <= 0) {
     return res.status(403).json({
-      error: user.whatsappShared
-        ? "No spins remaining for your IP address."
-        : "Share on WhatsApp to unlock 1 more spin."
+      error: "No spins remaining. Share on WhatsApp to unlock 1 more spin."
     });
   }
 
@@ -314,6 +313,8 @@ app.post("/api/spin", async (req, res) => {
 
   saveIpStore(store);
 
+  const shareCount = user.shareCount || (user.whatsappShared ? 1 : 0);
+
   await appendRowToSheet("Spin Logs", {
     timestamp: new Date().toLocaleString("en-LK", { timeZone: "Asia/Colombo" }),
     ip,
@@ -322,7 +323,7 @@ app.post("/api/spin", async (req, res) => {
     type: wonSegment.type,
     spinsUsed: user.spinsUsed,
     spinsLeft: config.UNLIMITED_SPINS ? "Unlimited" : user.spinsRemaining,
-    whatsappShared: user.whatsappShared ? "Yes" : "No"
+    whatsappShared: shareCount > 0 ? `Yes (${shareCount})` : "No"
   });
 
   const { weight, ...safeWonSegment } = wonSegment;
@@ -332,32 +333,28 @@ app.post("/api/spin", async (req, res) => {
     wonSegment: safeWonSegment,
     spinsRemaining: config.UNLIMITED_SPINS ? 999 : user.spinsRemaining,
     spinsUsed: user.spinsUsed,
-    whatsappShared: user.whatsappShared
+    whatsappShared: user.whatsappShared,
+    shareCount
   });
 });
 
-// 4. WhatsApp Share Bonus Unlock
+// 4. WhatsApp Share Bonus Unlock (Unlimited Shares - Collect කළත් නැතත් Spin ලැබේ)
 app.post("/api/whatsapp-share", (req, res) => {
   const ip = getClientIp(req);
   const store = loadIpStore();
   const user = getOrCreateUserRecord(store, ip);
 
-  if (!config.UNLIMITED_SPINS && user.hasClaimed) {
-    return res.status(400).json({ error: "Offer already collected." });
-  }
-
-  if (user.whatsappShared) {
-    return res.status(400).json({ error: "Bonus spin already unlocked." });
-  }
-
+  const bonusSpins = Number(config.WHATSAPP_BONUS_SPINS) || 1;
   user.whatsappShared = true;
-  user.spinsRemaining += config.WHATSAPP_BONUS_SPINS;
+  user.shareCount = (user.shareCount || 0) + 1;
+  user.spinsRemaining += bonusSpins;
   saveIpStore(store);
 
   res.json({
     success: true,
     spinsRemaining: config.UNLIMITED_SPINS ? 999 : user.spinsRemaining,
-    whatsappShared: true
+    whatsappShared: true,
+    shareCount: user.shareCount
   });
 });
 
@@ -377,16 +374,12 @@ app.post("/api/claim", async (req, res) => {
     return res.status(400).json({ error: "No offer found to collect." });
   }
 
-  if (!config.UNLIMITED_SPINS && user.hasClaimed) {
-    return res.status(400).json({ error: "You have already collected your offer." });
-  }
-
   const collectedOffer = user.pendingOffer;
 
-  if (!config.UNLIMITED_SPINS) {
-    user.hasClaimed = true;
-    user.spinsRemaining = 0;
-  }
+  user.hasClaimed = true;
+  user.claimCount = (user.claimCount || 0) + 1;
+  user.lastClaimedOffer = collectedOffer;
+  user.pendingOffer = null; // නැවත පැමිණ Share කර Spin කළ විට පැරණි offer එක repeat නොවීමට
   saveIpStore(store);
 
   await appendRowToSheet("Claimed Offers", {
@@ -441,10 +434,14 @@ app.post("/api/apex-login", async (req, res) => {
     });
   }
 
-  // Offer එක URL එකෙන් ආවේ නැත්නම්, මේ IP එකෙන් spin කරලා දිනපු pendingOffer එක auto ගන්නවා
+  // Offer එක URL එකෙන් ආවේ නැත්නම්, මේ IP එකෙන් අවසන් වරට දිනපු offer එක auto ගන්නවා
   const store = loadIpStore();
   const existingUser = store[ip];
-  const resolvedOffer = offer || existingUser?.pendingOffer?.label || "-";
+  const resolvedOffer =
+    offer ||
+    existingUser?.pendingOffer?.label ||
+    existingUser?.lastClaimedOffer?.label ||
+    "-";
 
   await appendRowToSheet("Login Logs", {
     timestamp: new Date().toLocaleString("en-LK", { timeZone: "Asia/Colombo" }),

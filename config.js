@@ -42,7 +42,7 @@ module.exports = {
 
   // WhatsApp Share Message (Sinhala)
   WHATSAPP_SHARE_MESSAGE:
-    "Christmas Mega Spin & Win! 99% දක්වා Discounts සහ වටිනා Christmas Gifts දිනාගන්න දැන්ම Free Spin කරලා බලන්න 👉 ",
+    " 🎅🎁 Daraz නත්තල් විශේෂ Offer එක! \n\n 100% OFF දක්වා Discount සහ වටිනා තෑගි දිනාගන්න තාමත් අවස්ථාව තියෙනවා! \n\n🎉 මටත් දැන් 98% OFF Discount එකක් හම්බුණා 🤩  පරක්කු නොවී දැන්ම පහත ලින්ක් එක ක්ලික් කරලා ඔයාගේ වාසනාවත් බලන්න 👇 ",
 
   // =========================================================================
   // 4. TOP AUTO-CHANGING ADVERTISEMENT BANNERS
