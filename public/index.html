@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Christmas Sale - Spin & Win</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Android Roboto + Noto Sans Sinhala (for WhatsApp Share Section) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@500;700;800&family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet" />
+
+  <!-- GSAP & Confetti -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="min-h-screen overflow-x-hidden select-none">
+
+  <!-- Subtle Christmas Snowfall -->
+  <canvas id="snowCanvas" class="fixed inset-0 pointer-events-none z-40 opacity-75"></canvas>
+
+  <!-- Top Fairy Lights -->
+  <div class="christmas-lights fixed top-0 left-0 right-0 z-30 pointer-events-none flex justify-around px-3 bg-white/80 backdrop-blur-sm pb-1">
+    <span class="bulb red"></span><span class="bulb gold"></span><span class="bulb green"></span>
+    <span class="bulb orange"></span><span class="bulb white"></span><span class="bulb red"></span>
+    <span class="bulb gold"></span><span class="bulb green"></span><span class="bulb orange"></span>
+    <span class="bulb white"></span>
+  </div>
+
+  <!-- Main Mobile Shell (E-Commerce Style like Video) -->
+  <div class="relative z-10 max-w-md mx-auto min-h-screen flex flex-col pt-5 pb-8">
+
+    <!-- ================= VIDEO-STYLE AUTO-CHANGING AD CAROUSEL ================= -->
+    <header class="w-full px-3 pt-2">
+      <div id="adCarouselBox" class="relative w-full rounded-2xl overflow-hidden shadow-md bg-[#F85606]">
+        <div id="adCarouselTrack" class="ad-carousel-track"></div>
+
+        <!-- Pagination Dots -->
+        <div id="adDots" class="absolute bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-1.5 z-10"></div>
+      </div>
+
+      <!-- Slim Secondary Christmas Live Ribbon (Like Video) -->
+      <div class="mt-2 rounded-xl bg-gradient-to-r from-[#FFF7ED] via-[#FEF3C7] to-[#FEE2E2] border border-[#FDBA74] px-3 py-2 flex items-center justify-between shadow-sm">
+        <div class="flex items-center gap-2">
+          <span class="bg-[#D92332] text-white text-[10px] font-black px-2 py-0.5 rounded-md tracking-wide">
+            12.12 CHRISTMAS
+          </span>
+          <span class="text-xs font-extrabold text-[#212121]">GRAND SALE</span>
+        </div>
+        <span class="bg-[#F85606] text-white text-[10px] font-bold px-2.5 py-1 rounded-full tracking-wide shadow-sm">
+          SALE IS LIVE NOW
+        </span>
+      </div>
+    </header>
+
+    <!-- ================= SCREEN 1: LANDING & GENDER SELECTION (Simple English) ================= -->
+    <section id="landingScreen" class="px-3 mt-4 flex-1 flex flex-col">
+      <div class="landing-anim bg-white rounded-2xl p-5 shadow-sm border border-neutral-200/80 text-center">
+        <!-- 3D Gift Box Icon -->
+        <div id="hero3DGift" class="w-20 h-20 mx-auto mb-2 float-3d"></div>
+
+        <span class="inline-block bg-[#FFF3EB] text-[#F85606] text-[11px] font-bold px-3 py-1 rounded-full uppercase tracking-wider mb-2">
+          Christmas Mega Giveaway
+        </span>
+
+        <h1 class="text-2xl font-black text-[#212121] tracking-tight leading-tight">
+          Spin the Wheel &amp; Win Up to <span class="text-[#F85606]">99% OFF</span>
+        </h1>
+        <p class="text-xs text-[#757575] mt-1.5 max-w-xs mx-auto leading-relaxed">
+          Win exclusive holiday discounts, gaming gear, watches, shoes, and bags. Choose your category to start.
+        </p>
+
+        <!-- Gender Select Cards -->
+        <div class="mt-5 grid grid-cols-2 gap-3">
+          <button
+            id="btnMale"
+            class="group flex flex-col items-center p-4 rounded-2xl bg-[#FAFAFA] border-2 border-neutral-200 hover:border-[#F85606] hover:bg-[#FFF8F5] active:scale-95 transition-all"
+          >
+            <div id="maleAvatarSlot" class="w-14 h-14 mb-2 group-hover:scale-105 transition-transform"></div>
+            <span class="text-sm font-bold text-[#212121]">Male</span>
+            <span class="text-[11px] text-[#757575] mt-0.5">Watches, Shoes, Gear</span>
+          </button>
+
+          <button
+            id="btnFemale"
+            class="group flex flex-col items-center p-4 rounded-2xl bg-[#FAFAFA] border-2 border-neutral-200 hover:border-[#D92332] hover:bg-[#FFF5F5] active:scale-95 transition-all"
+          >
+            <div id="femaleAvatarSlot" class="w-14 h-14 mb-2 group-hover:scale-105 transition-transform"></div>
+            <span class="text-sm font-bold text-[#212121]">Female</span>
+            <span class="text-[11px] text-[#757575] mt-0.5">Bags, Perfume, Shoes</span>
+          </button>
+        </div>
+
+        <div class="mt-4 pt-3 border-t border-neutral-100 flex items-center justify-center gap-4 text-[11px] font-semibold text-[#757575]">
+          <span>Free Entry</span>
+          <span>•</span>
+          <span>Instant Discounts</span>
+          <span>•</span>
+          <span>Real Gifts</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SCREEN 2: SPIN WHEEL ARENA ================= -->
+    <section id="wheelScreen" class="hidden px-3 mt-3 flex-1 flex flex-col gap-3">
+
+      <!-- Top Bar Card -->
+      <div class="bg-white rounded-2xl px-3.5 py-2.5 shadow-sm border border-neutral-200/70 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div id="activeGenderIcon" class="w-9 h-9"></div>
+          <div class="leading-tight">
+            <div class="text-[10px] font-semibold uppercase text-[#757575]">Selected</div>
+            <div id="genderBadgeText" class="text-xs font-bold text-[#212121]">Male Rewards</div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <div class="bg-[#FFF3EB] border border-[#FDBA74] px-3 py-1 rounded-xl text-center">
+            <span class="block text-[9px] font-bold text-[#F85606] uppercase leading-none">Spins</span>
+            <span id="spinsCount" class="text-base font-black text-[#F85606] leading-tight">1</span>
+          </div>
+          <button
+            id="btnChangeGender"
+            class="text-xs font-semibold text-[#757575] bg-neutral-100 hover:bg-neutral-200 px-2.5 py-2 rounded-xl transition"
+          >
+            Switch
+          </button>
+        </div>
+      </div>
+
+      <!-- Wheel Card -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-neutral-200/70 flex flex-col items-center">
+        <div class="text-center mb-3">
+          <h2 class="text-lg font-black text-[#212121] tracking-tight">Christmas Lucky Wheel</h2>
+          <p id="statusSubtitle" class="text-xs text-[#757575] mt-0.5">
+            Tap Spin to win holiday discounts or Christmas gifts.
+          </p>
+        </div>
+
+        <!-- Wheel Container -->
+        <div class="relative flex items-center justify-center my-1">
+          <!-- Pointer Arrow (12 o'clock) -->
+          <div id="wheelPointer" class="absolute -top-3.5 left-1/2 -translate-x-1/2 z-20 drop-shadow-md">
+            <svg width="38" height="44" viewBox="0 0 38 44" fill="none">
+              <path d="M19 42L4 11C2 6 6 2 11 2H27C32 2 36 6 34 11L19 42Z" fill="#FFB800" stroke="#B91C1C" stroke-width="3"/>
+              <circle cx="19" cy="13" r="4.5" fill="#FFFFFF"/>
+            </svg>
+          </div>
+
+          <!-- Outer Rim -->
+          <div class="wheel-outer-rim relative p-2.5 rounded-full">
+            <div class="relative w-[300px] h-[300px] sm:w-[330px] sm:h-[330px] rounded-full overflow-hidden bg-white shadow-inner">
+              <canvas id="wheelCanvas" class="w-full h-full block"></canvas>
+            </div>
+
+            <!-- Center Spin Hub -->
+            <button
+              id="centerSpinBtn"
+              class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10 w-[72px] h-[72px] rounded-full bg-gradient-to-b from-[#FF7828] to-[#D92332] border-4 border-white shadow-lg flex flex-col items-center justify-center text-white font-black active:scale-90 transition-transform"
+            >
+              <span class="text-xs tracking-wider leading-none">SPIN</span>
+              <span class="text-[9px] text-[#FEF08A] font-bold mt-0.5">WIN</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Main Spin Button -->
+        <button
+          id="mainSpinBtn"
+          class="w-full mt-4 py-3.5 rounded-xl bg-[#F85606] hover:bg-[#E04A00] active:scale-[0.98] text-white font-extrabold text-sm tracking-wide shadow-md transition-all"
+        >
+          <span id="mainSpinBtnText">SPIN THE WHEEL</span>
+        </button>
+      </div>
+
+      <!-- ================= WHATSAPP SHARE CARD (SINHALA ONLY AS REQUESTED) ================= -->
+      <div id="whatsappCard" class="font-sinhala bg-white rounded-2xl p-3.5 shadow-sm border-2 border-green-500/40">
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div id="whatsapp3DSlot" class="w-11 h-11 shrink-0"></div>
+            <div>
+              <h3 class="text-xs font-extrabold text-[#212121]">අමතර Spin එකක් දිනාගන්න!</h3>
+              <p class="text-[11px] text-[#757575] leading-snug mt-0.5">
+                මේක WhatsApp එකේ යාලුවන්ට Share කරලා තව Spin එකක් නොමිලේම ගන්න.
+              </p>
+            </div>
+          </div>
+          <button
+            id="btnWhatsappShare"
+            class="shrink-0 bg-[#16A34A] hover:bg-[#15803D] active:scale-95 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow-sm transition"
+          >
+            Share කරන්න
+          </button>
+        </div>
+      </div>
+
+      <!-- ================= VIDEO-STYLE FLASH DEALS SECTION ================= -->
+      <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-neutral-200/70">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h3 class="text-sm font-bold text-[#212121]">Flash Sale Rewards</h3>
+            <span class="text-[11px] font-semibold text-[#F85606]">On Sale Now</span>
+          </div>
+          <span class="text-[11px] font-bold text-[#F85606] border border-[#F85606] px-2.5 py-1 rounded-md">
+            WIN ON WHEEL
+          </span>
+        </div>
+
+        <div id="flashDealsStrip" class="flex gap-2.5 overflow-x-auto pb-1 no-scrollbar"></div>
+      </div>
+    </section>
+
+    <footer class="text-center text-[11px] text-[#757575] mt-6 px-3">
+      Christmas Mega Sale Promotion • Terms &amp; Conditions Apply
+    </footer>
+  </div>
+
+  <!-- ================= MODAL 1: TRY AGAIN / EXTRA SPIN ================= -->
+  <div id="resultModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="resultModalBox" class="bg-white rounded-2xl max-w-xs w-full p-6 text-center shadow-2xl border border-neutral-200">
+      <div id="resultIconSlot" class="w-16 h-16 mx-auto mb-3 float-3d"></div>
+      <h3 id="resultTitle" class="text-xl font-black text-[#212121] mb-1">1 More Spin!</h3>
+      <p id="resultDesc" class="text-xs text-[#757575] mb-5 leading-relaxed">
+        You unlocked a free bonus spin. Try again!
+      </p>
+      <button
+        id="btnCloseResult"
+        class="w-full py-3 rounded-xl bg-[#F85606] hover:bg-[#E04A00] text-white font-bold text-sm shadow-md active:scale-95 transition"
+      >
+        Continue
+      </button>
+    </div>
+  </div>
+
+  <!-- ================= MODAL 2: CONGRATULATIONS + "COLLECT OFFER" ================= -->
+  <div id="claimModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="claimModalBox" class="relative bg-white rounded-3xl max-w-sm w-full overflow-hidden shadow-2xl border-2 border-[#FFB800]">
+
+      <!-- Festive Celebration Header with Rotating Light Rays -->
+      <div class="relative bg-gradient-to-b from-[#F85606] to-[#D92332] pt-5 pb-6 px-4 text-center text-white overflow-hidden">
+        <div class="sunburst-rays absolute -inset-16 pointer-events-none"></div>
+
+        <div class="relative z-10">
+          <span class="inline-block bg-[#FFB800] text-[#212121] text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-full shadow-sm mb-2">
+            Congratulations!
+          </span>
+          <h3 id="winModalSubtitle" class="text-2xl font-black tracking-tight">You Won an Offer!</h3>
+
+          <!-- 3D Won Gift / Discount Visual -->
+          <div class="mt-3 w-24 h-24 mx-auto rounded-2xl bg-white/15 backdrop-blur-md border border-white/30 flex items-center justify-center p-3 shadow-lg float-3d">
+            <div id="wonOffer3DIcon" class="w-full h-full"></div>
+          </div>
+
+          <div id="wonOfferTitle" class="mt-2.5 text-xl font-black text-[#FEF08A] drop-shadow-sm">
+            80% OFF Offer
+          </div>
+        </div>
+      </div>
+
+      <!-- Details Form & Collect Offer Button -->
+      <div class="p-5">
+        <p class="text-xs text-[#757575] text-center mb-3.5">
+          Enter your details below and tap <strong>Collect Offer</strong> to unlock your reward.
+        </p>
+
+        <form id="claimForm" class="space-y-2.5">
+          <div>
+            <label class="block text-[11px] font-bold text-[#212121] mb-1">Full Name *</label>
+            <input
+              type="text"
+              id="claimName"
+              required
+              placeholder="Enter your name"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 focus:border-[#F85606] focus:outline-none text-sm text-[#212121]"
+            />
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold text-[#212121] mb-1">Email Address *</label>
+            <input
+              type="email"
+              id="claimEmail"
+              required
+              placeholder="you@example.com"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 focus:border-[#F85606] focus:outline-none text-sm text-[#212121]"
+            />
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold text-[#212121] mb-1">Phone Number (Optional)</label>
+            <input
+              type="tel"
+              id="claimPhone"
+              placeholder="07X XXX XXXX"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 focus:border-[#F85606] focus:outline-none text-sm text-[#212121]"
+            />
+          </div>
+
+          <button
+            type="submit"
+            id="btnSubmitClaim"
+            class="btn-collect-offer w-full mt-2 py-3.5 rounded-xl text-white font-black text-base tracking-wide active:scale-95 transition-transform"
+          >
+            Collect Offer
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL 3: REDIRECTING OVERLAY ================= -->
+  <div id="redirectOverlay" class="hidden fixed inset-0 z-50 bg-[#F85606] flex flex-col items-center justify-center text-white p-6 text-center">
+    <div id="redirect3DIcon" class="w-20 h-20 mb-3 float-3d"></div>
+    <h3 class="text-2xl font-black mb-1">Offer Collected!</h3>
+    <p class="text-sm text-orange-100 max-w-xs mb-5">
+      Redirecting you to claim your Christmas reward...
+    </p>
+    <div class="w-9 h-9 border-4 border-white/30 border-t-white rounded-full animate-spin"></div>
+  </div>
+
+  <script src="icons3d.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,124 @@
+:root {
+  --brand-orange: #F85606;
+  --brand-orange-dark: #D84300;
+  --christmas-red: #D92332;
+  --price-orange: #F85606;
+  --old-price: #9E9E9E;
+  --text-primary: #212121;
+  --text-secondary: #757575;
+  --bg-page: #F5F5F5;
+  --card-bg: #FFFFFF;
+  --gold: #FFB800;
+}
+
+/* iOS: SF Pro Text / Display | Android: Roboto + Noto Sans */
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Roboto", "Noto Sans", sans-serif;
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Sinhala WhatsApp Share Section ONLY */
+.font-sinhala {
+  font-family: "Noto Sans Sinhala", "Roboto", -apple-system, sans-serif;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Top Christmas Fairy Lights */
+.christmas-lights {
+  border-top: 2px solid #991B1B;
+  padding-top: 3px;
+}
+
+.bulb {
+  width: 9px;
+  height: 12px;
+  border-radius: 50% 50% 55% 55%;
+  animation: twinkle 1.5s infinite alternate;
+}
+.bulb.red { background: #EF4444; box-shadow: 0 0 8px #EF4444; animation-delay: 0s; }
+.bulb.gold { background: #FACC15; box-shadow: 0 0 8px #FACC15; animation-delay: 0.3s; }
+.bulb.green { background: #22C55E; box-shadow: 0 0 8px #22C55E; animation-delay: 0.6s; }
+.bulb.orange { background: #F85606; box-shadow: 0 0 8px #F85606; animation-delay: 0.9s; }
+.bulb.white { background: #FFFFFF; box-shadow: 0 0 8px #FFFFFF; animation-delay: 1.2s; }
+
+@keyframes twinkle {
+  from { opacity: 0.45; transform: scale(0.9); }
+  to { opacity: 1; transform: scale(1.1); }
+}
+
+/* Video-Style Ad Carousel Track */
+.ad-carousel-track {
+  display: flex;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.ad-slide {
+  min-width: 100%;
+  box-sizing: border-box;
+}
+
+/* Wheel Rim Festive Glow */
+.wheel-outer-rim {
+  background: conic-gradient(from 0deg, #F85606, #FFB800, #D92332, #FFB800, #F85606);
+  box-shadow: 0 12px 30px rgba(248, 86, 6, 0.25), 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+/* Congratulation Modal Rotating Light Rays */
+.sunburst-rays {
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(255, 184, 0, 0.28) 0deg 15deg,
+    transparent 15deg 30deg
+  );
+  animation: spinRays 12s linear infinite;
+}
+
+@keyframes spinRays {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* 3D Floating Effect for Icons */
+.float-3d {
+  animation: floatY 2.6s ease-in-out infinite;
+}
+
+@keyframes floatY {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+
+/* Glossy CTA Button Sheen */
+.btn-collect-offer {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(90deg, #F85606 0%, #E03A00 50%, #F85606 100%);
+  box-shadow: 0 8px 20px rgba(248, 86, 6, 0.38);
+}
+
+.btn-collect-offer::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.38), transparent);
+  animation: sheen 2.2s infinite;
+}
+
+@keyframes sheen {
+  0% { left: -100%; }
+  60%, 100% { left: 150%; }
+}

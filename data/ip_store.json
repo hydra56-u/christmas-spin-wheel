@@ -1,0 +1,55 @@
+{
+  "::1": {
+    "ip": "::1",
+    "spinsRemaining": 0,
+    "spinsUsed": 7,
+    "whatsappShared": false,
+    "hasClaimed": true,
+    "pendingOffer": {
+      "id": "m14",
+      "label": "25% OFF Voucher",
+      "shortLabel": "25% OFF",
+      "type": "discount",
+      "iconKey": "discountTag",
+      "image": ""
+    },
+    "gender": "male",
+    "history": [
+      {
+        "timestamp": "2026-12-18T15:15:16.751Z",
+        "result": "So Close!",
+        "type": "empty"
+      },
+      {
+        "timestamp": "2026-12-18T15:15:26.601Z",
+        "result": "No Gift",
+        "type": "empty"
+      },
+      {
+        "timestamp": "2026-12-18T15:15:35.715Z",
+        "result": "25% OFF Voucher",
+        "type": "discount"
+      },
+      {
+        "timestamp": "2026-12-18T15:31:06.659Z",
+        "result": "70% OFF Offer",
+        "type": "discount"
+      },
+      {
+        "timestamp": "2026-12-18T15:33:08.727Z",
+        "result": "Try Again",
+        "type": "empty"
+      },
+      {
+        "timestamp": "2026-12-18T15:33:18.873Z",
+        "result": "70% OFF Offer",
+        "type": "discount"
+      },
+      {
+        "timestamp": "2026-12-19T02:39:26.780Z",
+        "result": "25% OFF Voucher",
+        "type": "discount"
+      }
+    ]
+  }
+}

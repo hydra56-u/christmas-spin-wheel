@@ -1,0 +1,15 @@
+{
+  "name": "christmas-spin-wheel",
+  "version": "2.1.0",
+  "description": "Christmas Spin & Win + Apex Login Flow with ExcelJS Logging",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "exceljs": "^4.4.0",
+    "express": "^4.21.1"
+  }
+}
