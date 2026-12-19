@@ -303,7 +303,7 @@ async function enterWheel(gender) {
         renderFlashDeals();
         updateControlsUI(data.hasClaimed);
 
-        gsap.from("#wheelScreen > *", {
+        gsap.from("#wheelScreen > *:not(.hidden)", {
           y: 18,
           opacity: 0,
           duration: 0.45,
@@ -431,11 +431,27 @@ function updateControlsUI(hasClaimed = false) {
     return;
   }
 
-  if (whatsappShared) {
-    btnWhatsappShare.disabled = true;
-    btnWhatsappShare.textContent = "ලැබුණා";
-    btnWhatsappShare.classList.remove("bg-[#16A34A]", "hover:bg-[#15803D]");
-    btnWhatsappShare.classList.add("bg-neutral-400", "cursor-not-allowed");
+  // Spin සියල්ලම අවසන් වූ පසු සහ තවම WhatsApp Share කර නැති විට පමණක් පෙන්වීම
+  const shouldShowWhatsapp = !unlimitedSpins && spinsRemaining <= 0 && !whatsappShared;
+
+  if (shouldShowWhatsapp) {
+    const wasHidden = whatsappCard.classList.contains("hidden");
+    whatsappCard.classList.remove("hidden");
+
+    btnWhatsappShare.disabled = false;
+    btnWhatsappShare.textContent = "Share කරන්න";
+    btnWhatsappShare.classList.remove("bg-neutral-400", "cursor-not-allowed");
+    btnWhatsappShare.classList.add("bg-[#16A34A]", "hover:bg-[#15803D]");
+
+    if (wasHidden) {
+      gsap.fromTo(
+        whatsappCard,
+        { y: 16, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.4, ease: "power3.out" }
+      );
+    }
+  } else {
+    whatsappCard.classList.add("hidden");
   }
 
   if (!unlimitedSpins && spinsRemaining <= 0) {
@@ -558,9 +574,12 @@ function handleSpinOutcome(seg) {
     confetti({ particleCount: 55, spread: 60, origin: { y: 0.6 } });
     openResultModal("respin", "1 More Spin!", "You unlocked a free bonus spin. Try your luck again!");
   } else {
-    const desc = !whatsappShared
-      ? "Not this time! Share on WhatsApp below to unlock 1 more spin."
-      : "Better luck next time!";
+    let desc = "Better luck next time!";
+    if (unlimitedSpins || spinsRemaining > 0) {
+      desc = `Not this time! You still have ${unlimitedSpins ? "unlimited" : spinsRemaining} spin(s) left. Try again!`;
+    } else if (!whatsappShared) {
+      desc = "No spins left! Share on WhatsApp below to unlock 1 more spin.";
+    }
     openResultModal("snowflake", seg.label, desc);
   }
 }
@@ -590,6 +609,9 @@ function openResultModal(iconKey, title, desc) {
 
 document.getElementById("btnCloseResult").addEventListener("click", () => {
   resultModal.classList.add("hidden");
+  if (!whatsappCard.classList.contains("hidden")) {
+    whatsappCard.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
 });
 
 // ==========================================
