@@ -2,7 +2,7 @@
   "::1": {
     "ip": "::1",
     "spinsRemaining": 0,
-    "spinsUsed": 10,
+    "spinsUsed": 12,
     "whatsappShared": true,
     "hasClaimed": true,
     "pendingOffer": null,
@@ -57,17 +57,27 @@
         "timestamp": "2026-12-19T14:07:45.251Z",
         "result": "80% OFF Offer",
         "type": "discount"
+      },
+      {
+        "timestamp": "2026-12-20T14:38:03.166Z",
+        "result": "Try Again",
+        "type": "empty"
+      },
+      {
+        "timestamp": "2026-12-20T14:38:16.851Z",
+        "result": "99% OFF Mega Deal",
+        "type": "discount"
       }
     ],
-    "claimCount": 2,
+    "claimCount": 3,
     "lastClaimedOffer": {
-      "id": "m7",
-      "label": "80% OFF Offer",
-      "shortLabel": "80% OFF",
+      "id": "m10",
+      "label": "99% OFF Mega Deal",
+      "shortLabel": "99% OFF",
       "type": "discount",
-      "iconKey": "discountTag",
+      "iconKey": "goldTag",
       "image": ""
     },
-    "shareCount": 2
+    "shareCount": 4
   }
 }
